@@ -86,11 +86,14 @@ function outcomeClass(outcome) {
 }
 
 // ── FORMAT DATE ──
+const USER_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 function fmtDate(dateStr) {
   if (!dateStr) return '';
   try {
     const d = new Date(dateStr);
-    return d.toLocaleDateString('az-AZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: USER_TZ });
   } catch { return dateStr; }
 }
 
@@ -98,7 +101,21 @@ function fmtDateTime(dateStr) {
   if (!dateStr) return '';
   try {
     const d = new Date(dateStr);
-    return d.toLocaleString('az-AZ', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleString(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: USER_TZ });
+  } catch { return dateStr; }
+}
+
+function fmtMatchDate(dateStr) {
+  if (!dateStr) return dateStr;
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleString(undefined, {
+      month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit',
+      timeZone: USER_TZ
+    });
   } catch { return dateStr; }
 }
 
@@ -237,13 +254,13 @@ function setMatchesTab(tab) {
   loadMatches();
 }
 
-// ── 1 SAAT QAYDA ──
+// ── 5 DƏQİQƏ QAYDA ──
 function isLocked(localDate) {
   if (!localDate) return false;
   try {
     const matchTime = new Date(localDate);
     const diff = matchTime - Date.now();
-    return diff > 0 && diff <= 60 * 60 * 1000; // 0..1 saat qalıb
+    return diff > 0 && diff <= 5 * 60 * 1000; // 0..5 dəqiqə qalıb
   } catch { return false; }
 }
 
@@ -281,7 +298,7 @@ function renderMatchCard(g) {
     : '';
 
   const canAct = !isFinished && !locked && auth;
-  const lockedMsg = locked && auth ? '<span style="font-size:12px;color:var(--text3)">🔒 Oyuna 1 saatdan az qalıb — mərc/proqnoz bağlıdır</span>' : '';
+  const lockedMsg = locked && auth ? '<span style="font-size:12px;color:var(--text3)">🔒 Oyuna 5 dəqiqədən az qalıb — mərc/proqnoz bağlıdır</span>' : '';
   const actionsHtml = canAct ? `
     <div class="match-actions">
       <button class="btn btn-sm btn-secondary" onclick="showPredictModal('${g.id}','${homeName}','${awayName}')">🎯 Proqnoz</button>
@@ -295,7 +312,7 @@ function renderMatchCard(g) {
     <div class="${cardClass} match-card-clickable" onclick="handleMatchCardClick(event, '${g.id}', '${homeName}', '${awayName}')">
       <div class="match-meta">
         ${statusBadge}${groupBadge}${typeBadge}
-        ${g.localDate ? `<span class="match-date-time">${g.localDate}</span>` : ''}
+        ${g.localDate ? `<span class="match-date-time">${fmtMatchDate(g.localDate)}</span>` : ''}
         <span class="match-detail-hint">↗ Detallara bax</span>
       </div>
       <div class="match-teams">
