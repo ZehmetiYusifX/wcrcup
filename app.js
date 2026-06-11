@@ -503,16 +503,27 @@ function setActivityTab(tab) {
 // ── PREDICT MODAL ──
 let predictState = { gameId: null, outcome: null };
 
-function showPredictModal(gameId, homeName, awayName) {
+async function showPredictModal(gameId, homeName, awayName) {
   if (!auth) { showAuthModal('login'); return; }
-  predictState = { gameId, outcome: null };
+  predictState = { gameId, outcome: null, isUpdate: false };
 
   document.getElementById('predict-modal-sub').textContent = `${homeName} vs ${awayName}`;
   document.querySelectorAll('#predict-options .outcome-btn').forEach(b => b.classList.remove('selected'));
   document.getElementById('predict-options').querySelector('[data-outcome="HOME_WIN"] .outcome-team').textContent = homeName;
   document.getElementById('predict-options').querySelector('[data-outcome="AWAY_WIN"] .outcome-team').textContent = awayName;
   document.getElementById('predict-error').textContent = '';
+  document.getElementById('predict-submit-btn').textContent = 'Proqnozu Göndər';
   openModal('predict-modal');
+
+  try {
+    const data = await apiFetch(`/matches/${gameId}/activity`);
+    const myPred = (data.predictions || []).find(p => p.nickname === auth.nickname);
+    if (myPred) {
+      predictState.isUpdate = true;
+      selectPredictOutcome(myPred.outcome);
+      document.getElementById('predict-submit-btn').textContent = 'Yenilə';
+    }
+  } catch {}
 }
 
 function selectPredictOutcome(outcome) {
@@ -525,15 +536,16 @@ function selectPredictOutcome(outcome) {
 async function submitPredict() {
   if (!predictState.outcome) { document.getElementById('predict-error').textContent = 'Nəticə seçin'; return; }
   const btn = document.getElementById('predict-submit-btn');
+  const isUpdate = predictState.isUpdate;
   btn.disabled = true; btn.textContent = 'Göndərilir...';
   try {
     await apiFetch('/predictions', { method: 'POST', body: JSON.stringify({ gameId: predictState.gameId, outcome: predictState.outcome }) });
-    toast('Proqnoz verildi!', 'success');
+    toast(isUpdate ? 'Proqnoz yeniləndi!' : 'Proqnoz verildi!', 'success');
     closeModal('predict-modal');
   } catch (e) {
     document.getElementById('predict-error').textContent = e.message;
   } finally {
-    btn.disabled = false; btn.textContent = 'Proqnozu Göndər';
+    btn.disabled = false; btn.textContent = isUpdate ? 'Yenilə' : 'Proqnozu Göndər';
   }
 }
 
@@ -542,7 +554,7 @@ let betState = { gameId: null, outcome: null, coefficients: { HOME_WIN: 2.0, DRA
 
 function showBetModal(gameId, homeName, awayName) {
   if (!auth) { showAuthModal('login'); return; }
-  betState = { gameId, outcome: null, coefficients: { HOME_WIN: 2.0, DRAW: 2.0, AWAY_WIN: 2.0 } };
+  betState = { gameId, outcome: null, coefficients: { HOME_WIN: 2.0, DRAW: 2.0, AWAY_WIN: 2.0 }, isUpdate: false, existingAmount: 0 };
 
   document.getElementById('bet-modal-sub').textContent = `${homeName} vs ${awayName}`;
   document.querySelectorAll('#bet-options .outcome-btn').forEach(b => b.classList.remove('selected'));
@@ -552,6 +564,7 @@ function showBetModal(gameId, homeName, awayName) {
   document.getElementById('bet-error').textContent = '';
   document.getElementById('bet-coins-display').textContent = `Balans: 💰 ${auth.rtmCoins ?? 0} RTMCoin`;
   document.getElementById('bet-potential-win').textContent = '';
+  document.getElementById('bet-submit-btn').textContent = 'Mərc Et';
   document.getElementById('bet-summary-section').innerHTML =
     '<div class="loading" style="padding:10px 0"><div class="spinner"></div></div>';
 
@@ -580,6 +593,17 @@ async function loadBetSummaryAndCoefficients(gameId) {
       AWAY_WIN: calcCoeff('AWAY_WIN'),
     };
     updateBetOutcomeCoefficients();
+
+    // Pre-fill user's existing bet if any
+    const myBet = auth ? (data.bets || []).find(b => b.nickname === auth.nickname) : null;
+    if (myBet) {
+      betState.isUpdate = true;
+      betState.existingAmount = myBet.amount;
+      selectBetOutcome(myBet.outcome);
+      document.getElementById('bet-amount-input').value = myBet.amount;
+      document.getElementById('bet-submit-btn').textContent = 'Yenilə';
+      updateBetPotentialWin();
+    }
 
     const homeC = countO('HOME_WIN'), drawC = countO('DRAW'), awayC = countO('AWAY_WIN');
     const bar = total || 1;
@@ -642,20 +666,23 @@ async function submitBet() {
   if (!betState.outcome) { document.getElementById('bet-error').textContent = 'Nəticə seçin'; return; }
   const amount = parseInt(document.getElementById('bet-amount-input').value);
   if (!amount || amount < 1) { document.getElementById('bet-error').textContent = 'Mərc miqdarını daxil edin'; return; }
-  if (amount > (auth.rtmCoins ?? 0)) { document.getElementById('bet-error').textContent = 'Kifayət qədər RTMCoin yoxdur'; return; }
+
+  const isUpdate = betState.isUpdate;
+  const coinCost = isUpdate ? amount - betState.existingAmount : amount; // diff for update, full for new
+  if (coinCost > (auth.rtmCoins ?? 0)) { document.getElementById('bet-error').textContent = 'Kifayət qədər RTMCoin yoxdur'; return; }
 
   const btn = document.getElementById('bet-submit-btn');
   btn.disabled = true; btn.textContent = 'Göndərilir...';
   try {
     await apiFetch('/bets', { method: 'POST', body: JSON.stringify({ gameId: betState.gameId, outcome: betState.outcome, amount }) });
-    auth.rtmCoins = (auth.rtmCoins ?? 0) - amount;
+    auth.rtmCoins = (auth.rtmCoins ?? 0) - coinCost;
     saveAuth(auth);
-    toast(`${amount} RTMCoin mərc edildi!`, 'success');
+    toast(isUpdate ? `Mərc yeniləndi! (${amount} RTMCoin)` : `${amount} RTMCoin mərc edildi!`, 'success');
     closeModal('bet-modal');
   } catch (e) {
     document.getElementById('bet-error').textContent = e.message;
   } finally {
-    btn.disabled = false; btn.textContent = 'Mərc Et';
+    btn.disabled = false; btn.textContent = isUpdate ? 'Yenilə' : 'Mərc Et';
   }
 }
 
