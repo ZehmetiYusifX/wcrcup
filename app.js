@@ -3,15 +3,15 @@ const API = window.location.hostname === 'localhost' || window.location.hostname
   : 'https://atb.hopandgo.az/api';
 
 // ── AUTH STATE ──
-let auth = JSON.parse(localStorage.getItem('atbcup_auth') || 'null');
+let auth = JSON.parse(localStorage.getItem('wcr_auth') || 'null');
 let matchCache = {};
 let predictionsCache = null;
 let betsCache = null;
 
 function saveAuth(data) {
   auth = data;
-  if (data) localStorage.setItem('atbcup_auth', JSON.stringify(data));
-  else localStorage.removeItem('atbcup_auth');
+  if (data) localStorage.setItem('wcr_auth', JSON.stringify(data));
+  else localStorage.removeItem('wcr_auth');
   updateNavAuth();
 }
 
