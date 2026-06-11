@@ -255,12 +255,13 @@ function setMatchesTab(tab) {
 }
 
 // ── 5 DƏQİQƏ QAYDA ──
-function isLocked(localDate) {
-  if (!localDate) return false;
+function isLocked(game) {
+  const dateStr = game?.utcDate || game?.localDate;
+  if (!dateStr) return false;
   try {
-    const matchTime = new Date(localDate);
+    const matchTime = new Date(dateStr);
     const diff = matchTime - Date.now();
-    return diff > 0 && diff <= 5 * 60 * 1000; // 0..5 dəqiqə qalıb
+    return diff > 0 && diff <= 5 * 60 * 1000;
   } catch { return false; }
 }
 
@@ -275,7 +276,7 @@ function renderMatchCard(g) {
 
   const isFinished = g.finished === 'true';
   const isLive = !isFinished && g.timeElapsed && g.timeElapsed !== '0';
-  const locked = !isFinished && !isLive && isLocked(g.localDate);
+  const locked = !isFinished && !isLive && isLocked(g);
   const hasScore = g.homeScore !== null && g.homeScore !== undefined && g.homeScore !== '';
 
   const statusBadge = isFinished
@@ -312,7 +313,7 @@ function renderMatchCard(g) {
     <div class="${cardClass} match-card-clickable" onclick="handleMatchCardClick(event, '${g.id}', '${homeName}', '${awayName}')">
       <div class="match-meta">
         ${statusBadge}${groupBadge}${typeBadge}
-        ${g.localDate ? `<span class="match-date-time">${fmtMatchDate(g.localDate)}</span>` : ''}
+        ${(g.utcDate || g.localDate) ? `<span class="match-date-time">${fmtMatchDate(g.utcDate || g.localDate)}</span>` : ''}
         <span class="match-detail-hint">↗ Detallara bax</span>
       </div>
       <div class="match-teams">
