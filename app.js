@@ -1,4 +1,6 @@
-const API = window.location.port === '5501' ? 'http://localhost:8080/api' : '/api';
+const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:8080/api'
+  : 'http://161.97.178.119:9090/api';
 
 // ── AUTH STATE ──
 let auth = JSON.parse(localStorage.getItem('atbcup_auth') || 'null');
