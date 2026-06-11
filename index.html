@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATB Cup — Turnir Platforması</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a class="nav-logo" href="#" onclick="navigate('home'); return false;">
+    <img src="atblogo.jpg" alt="ATB Cup">
+    <span>ATB Cup</span>
+  </a>
+
+  <div class="nav-links">
+    <button data-page="home" onclick="navigate('home')">🏠 Ana Səhifə</button>
+    <button data-page="matches" onclick="navigate('matches')">⚽ Oyunlar</button>
+    <button data-page="groups" onclick="navigate('groups')">📊 Qruplar</button>
+    <button data-page="leaderboard" onclick="navigate('leaderboard')">🏆 Lider Cədvəli</button>
+    <button data-page="activity" onclick="navigate('activity')">🎯 Aktivliyim</button>
+  </div>
+
+  <div class="nav-auth" id="nav-auth"></div>
+  <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobile-nav">
+  <button data-page="home" onclick="navigate('home')">🏠 Ana Səhifə</button>
+  <button data-page="matches" onclick="navigate('matches')">⚽ Oyunlar</button>
+  <button data-page="groups" onclick="navigate('groups')">📊 Qruplar</button>
+  <button data-page="leaderboard" onclick="navigate('leaderboard')">🏆 Lider Cədvəli</button>
+  <button data-page="activity" onclick="navigate('activity')">🎯 Aktivliyim</button>
+</div>
+
+<main>
+
+  <!-- ── HOME PAGE ── -->
+  <div id="page-home" class="page">
+    <div id="hero">
+      <video id="hero-video" autoplay muted loop playsinline>
+        <source src="Soccer_player_kicks_purple_ball_202606100248.mp4" type="video/mp4">
+      </video>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <img src="atblogo.jpg" alt="ATB Cup" class="hero-logo">
+        <h1 class="hero-title">ATB Cup</h1>
+        <p class="hero-sub">Matçları proqnozlaşdır, mərclər et, liderlik cədvəlini fəth et!</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" onclick="navigate('matches')">⚽ Oyunlara Bax</button>
+          <button class="btn btn-gold btn-lg" id="hero-auth-btn" onclick="showAuthModal('register')">🏆 Qeydiyyat</button>
+        </div>
+      </div>
+    </div>
+    <div id="home-content"></div>
+  </div>
+
+  <!-- ── MATCHES PAGE ── -->
+  <div id="page-matches" class="page">
+    <div class="container">
+      <div class="page-title">⚽ Oyunlar</div>
+      <div class="page-subtitle">Bütün matçlar — proqnoz ver, mərc et</div>
+
+      <div class="tabs" id="matches-tabs">
+        <button class="tab-btn active" data-tab="today" onclick="setMatchesTab('today')">Bu gün</button>
+        <button class="tab-btn" data-tab="tomorrow" onclick="setMatchesTab('tomorrow')">Sabah</button>
+        <button class="tab-btn" data-tab="date" onclick="setMatchesTab('date')">Tarixə görə</button>
+        <button class="tab-btn" data-tab="all" onclick="setMatchesTab('all')">Hamısı</button>
+      </div>
+
+      <div class="date-bar" id="date-row" style="display:none">
+        <label>📅 Tarix seçin:</label>
+        <input type="date" id="match-date-input">
+      </div>
+
+      <div id="matches-list"></div>
+    </div>
+  </div>
+
+  <!-- ── GROUPS PAGE ── -->
+  <div id="page-groups" class="page">
+    <div class="container">
+      <div class="page-title">📊 Qrup Cədvəlləri</div>
+      <div class="page-subtitle">Turnir qrupları və sıralamalar</div>
+      <div id="groups-container"></div>
+    </div>
+  </div>
+
+  <!-- ── LEADERBOARD PAGE ── -->
+  <div id="page-leaderboard" class="page">
+    <div class="container">
+      <div class="page-title">🏆 Lider Cədvəli</div>
+      <div class="page-subtitle">Ən yaxşı proqnozçular</div>
+
+      <div class="tabs" id="lb-tabs">
+        <button class="tab-btn active" data-tab="points" onclick="setLbTab('points')">⚽ Xallara görə</button>
+        <button class="tab-btn" data-tab="coins" onclick="setLbTab('coins')">🪙 RTM Coin-ə görə</button>
+      </div>
+
+      <div id="lb-container"></div>
+    </div>
+  </div>
+
+  <!-- ── ACTIVITY PAGE ── -->
+  <div id="page-activity" class="page">
+    <div class="container">
+      <div class="page-title">🎯 Aktivliyim</div>
+      <div class="page-subtitle">Mənim proqnozlarım və mərclər</div>
+
+      <div class="tabs" id="activity-tabs">
+        <button class="tab-btn active" data-tab="predictions" onclick="setActivityTab('predictions')">🎯 Proqnozlar</button>
+        <button class="tab-btn" data-tab="bets" onclick="setActivityTab('bets')">🪙 Mərclər</button>
+      </div>
+
+      <div id="activity-container"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<!-- ── BOTTOM NAV (mobile) ── -->
+<div class="bottom-nav">
+  <div class="bottom-nav-items">
+    <button class="bottom-nav-btn" data-page="home" onclick="navigate('home')"><span class="bnav-icon">🏠</span>Ana</button>
+    <button class="bottom-nav-btn" data-page="matches" onclick="navigate('matches')"><span class="bnav-icon">⚽</span>Oyunlar</button>
+    <button class="bottom-nav-btn" data-page="groups" onclick="navigate('groups')"><span class="bnav-icon">📊</span>Qruplar</button>
+    <button class="bottom-nav-btn" data-page="leaderboard" onclick="navigate('leaderboard')"><span class="bnav-icon">🏆</span>Lider</button>
+    <button class="bottom-nav-btn" data-page="activity" onclick="navigate('activity')"><span class="bnav-icon">🎯</span>Mənim</button>
+  </div>
+</div>
+
+<!-- ── PREDICT MODAL ── -->
+<div class="modal-overlay" id="predict-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('predict-modal')">✕</button>
+    <div class="modal-title">🎯 Proqnoz Ver</div>
+    <div class="modal-sub" id="predict-modal-sub"></div>
+
+    <div class="outcome-options" id="predict-options">
+      <button class="outcome-btn" data-outcome="HOME_WIN" onclick="selectPredictOutcome('HOME_WIN')">
+        <div>1</div>
+        <div class="outcome-team">Ev</div>
+      </button>
+      <button class="outcome-btn" data-outcome="DRAW" onclick="selectPredictOutcome('DRAW')">
+        <div>X</div>
+        <div class="outcome-team">Heç-heçə</div>
+      </button>
+      <button class="outcome-btn" data-outcome="AWAY_WIN" onclick="selectPredictOutcome('AWAY_WIN')">
+        <div>2</div>
+        <div class="outcome-team">Qonaq</div>
+      </button>
+    </div>
+
+    <div class="form-error" id="predict-error"></div>
+    <button class="btn btn-primary" style="width:100%" id="predict-submit-btn" onclick="submitPredict()">Proqnozu Göndər</button>
+  </div>
+</div>
+
+<!-- ── BET MODAL ── -->
+<div class="modal-overlay" id="bet-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('bet-modal')">✕</button>
+    <div class="modal-title">🪙 Mərc Et</div>
+    <div class="modal-sub" id="bet-modal-sub"></div>
+
+    <div id="bet-summary-section" style="margin-bottom:16px"></div>
+
+    <div class="outcome-options" id="bet-options">
+      <button class="outcome-btn" data-outcome="HOME_WIN" onclick="selectBetOutcome('HOME_WIN')">
+        <div>1</div>
+        <div class="outcome-team">Ev</div>
+      </button>
+      <button class="outcome-btn" data-outcome="DRAW" onclick="selectBetOutcome('DRAW')">
+        <div>X</div>
+        <div class="outcome-team">Heç-heçə</div>
+      </button>
+      <button class="outcome-btn" data-outcome="AWAY_WIN" onclick="selectBetOutcome('AWAY_WIN')">
+        <div>2</div>
+        <div class="outcome-team">Qonaq</div>
+      </button>
+    </div>
+
+    <div class="amount-row">
+      <label>Mərc (🪙):</label>
+      <input type="number" class="amount-input" id="bet-amount-input" placeholder="Miqdar" min="1">
+    </div>
+    <div style="font-size:12px; color:var(--text3); margin-bottom:8px" id="bet-coins-display"></div>
+    <div style="font-size:13px; margin-bottom:12px; min-height:20px" id="bet-potential-win"></div>
+
+    <div class="form-error" id="bet-error"></div>
+    <button class="btn btn-gold" style="width:100%" id="bet-submit-btn" onclick="submitBet()">Mərc Et</button>
+  </div>
+</div>
+
+<!-- ── AUTH MODAL ── -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
+    <div class="modal-title">ATB Cup</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Giriş</button>
+      <button class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Qeydiyyat</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="auth-login-form">
+      <div class="form-group">
+        <label>İstifadəçi adı</label>
+        <input type="text" id="login-nickname" placeholder="nickname" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Şifrə</label>
+        <input type="password" id="login-password" placeholder="••••••" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter') submitLogin()">
+      </div>
+      <div class="form-error" id="login-error"></div>
+      <div class="form-footer">
+        <button class="btn btn-primary" style="width:100%" id="login-btn" onclick="submitLogin()">Daxil ol</button>
+      </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="auth-register-form" style="display:none">
+      <div class="form-group">
+        <label>İstifadəçi adı <span style="color:var(--text3)">(3-20 hərf)</span></label>
+        <input type="text" id="reg-nickname" placeholder="nickname" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Şifrə <span style="color:var(--text3)">(min. 4 hərf)</span></label>
+        <input type="password" id="reg-password" placeholder="••••••" autocomplete="new-password"
+          onkeydown="if(event.key==='Enter') submitRegister()">
+      </div>
+      <div class="form-error" id="register-error"></div>
+      <div class="form-footer">
+        <button class="btn btn-primary" style="width:100%" id="register-btn" onclick="submitRegister()">Qeydiyyat</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MATCH DETAIL MODAL ── -->
+<div class="modal-overlay" id="match-modal">
+  <div class="modal" style="max-width:560px">
+    <button class="modal-close" onclick="closeModal('match-modal')">✕</button>
+    <div id="match-modal-header"></div>
+    <div class="tabs" id="match-modal-tabs" style="margin-top:16px">
+      <button class="tab-btn active" data-tab="predictions" onclick="setMatchModalTab('predictions')">🎯 Proqnozlar</button>
+      <button class="tab-btn" data-tab="bets" onclick="setMatchModalTab('bets')">💰 Mərclər</button>
+    </div>
+    <div id="match-modal-body"></div>
+  </div>
+</div>
+
+<!-- ── PROFILE MODAL ── -->
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-close" onclick="closeModal('profile-modal')">✕</button>
+    <div id="profile-modal-body"></div>
+    <div id="profile-upload-section" style="display:none;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px">Profil şəklini dəyiş</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="file" id="profile-pic-input" accept="image/*" style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:7px;border-radius:var(--radius-sm);font-size:13px">
+        <button class="btn btn-primary btn-sm" id="profile-upload-btn" onclick="uploadProfilePicture()">Yüklə</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,971 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/api/predictions": {
+      "post": {
+        "tags": [
+          "prediction-controller"
+        ],
+        "operationId": "predict",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prediction"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bets": {
+      "post": {
+        "tags": [
+          "betting-controller"
+        ],
+        "operationId": "placeBet",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoinBet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "auth-controller"
+        ],
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth-controller"
+        ],
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/predictions/my": {
+      "get": {
+        "tags": [
+          "prediction-controller"
+        ],
+        "operationId": "myPredictions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Prediction"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getAllGames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GameDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/{id}": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getGame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/tomorrow": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getTomorrowsGames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GameDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/today": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getTodaysGames",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GameDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/teams": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getAllTeams",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/stadiums": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getAllStadiums",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StadiumDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/groups": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getAllGroups",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GroupDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/groups/{name}": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getGroup",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/matches/date": {
+      "get": {
+        "tags": [
+          "match-controller"
+        ],
+        "operationId": "getGamesByDate",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GameDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leaderboard": {
+      "get": {
+        "tags": [
+          "leaderboard-controller"
+        ],
+        "operationId": "leaderboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LeaderboardEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leaderboard/user/{nickname}": {
+      "get": {
+        "tags": [
+          "leaderboard-controller"
+        ],
+        "operationId": "userStats",
+        "parameters": [
+          {
+            "name": "nickname",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leaderboard/coins": {
+      "get": {
+        "tags": [
+          "leaderboard-controller"
+        ],
+        "operationId": "coinLeaderboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LeaderboardEntry"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bets/my": {
+      "get": {
+        "tags": [
+          "betting-controller"
+        ],
+        "operationId": "myBets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoinBet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bets/game/{gameId}/summary": {
+      "get": {
+        "tags": [
+          "betting-controller"
+        ],
+        "operationId": "gameSummary",
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameBetSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PredictionRequest": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "HOME_WIN",
+              "AWAY_WIN",
+              "DRAW"
+            ]
+          }
+        },
+        "required": [
+          "gameId",
+          "outcome"
+        ]
+      },
+      "Prediction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "gameId": {
+            "type": "string"
+          },
+          "predictedOutcome": {
+            "type": "string",
+            "enum": [
+              "HOME_WIN",
+              "AWAY_WIN",
+              "DRAW"
+            ]
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "settled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "rtmCoins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BetRequest": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "HOME_WIN",
+              "AWAY_WIN",
+              "DRAW"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "gameId",
+          "outcome"
+        ]
+      },
+      "CoinBet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "gameId": {
+            "type": "string"
+          },
+          "betOutcome": {
+            "type": "string",
+            "enum": [
+              "HOME_WIN",
+              "AWAY_WIN",
+              "DRAW"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SETTLED"
+            ]
+          },
+          "netChange": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 2147483647,
+            "minLength": 4
+          }
+        },
+        "required": [
+          "nickname",
+          "password"
+        ]
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "rtmCoins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "nickname",
+          "password"
+        ]
+      },
+      "GameDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "matchday": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "localDate": {
+            "type": "string"
+          },
+          "stadiumId": {
+            "type": "string"
+          },
+          "homeTeam": {
+            "$ref": "#/components/schemas/TeamRefDto"
+          },
+          "awayTeam": {
+            "$ref": "#/components/schemas/TeamRefDto"
+          },
+          "homeScore": {
+            "type": "string"
+          },
+          "awayScore": {
+            "type": "string"
+          },
+          "homeScorers": {
+            "type": "string"
+          },
+          "awayScorers": {
+            "type": "string"
+          },
+          "finished": {
+            "type": "string"
+          },
+          "timeElapsed": {
+            "type": "string"
+          },
+          "homeTeamLabel": {
+            "type": "string"
+          },
+          "awayTeamLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "TeamRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameFa": {
+            "type": "string"
+          },
+          "flag": {
+            "type": "string"
+          },
+          "fifaCode": {
+            "type": "string"
+          }
+        }
+      },
+      "TeamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameFa": {
+            "type": "string"
+          },
+          "flag": {
+            "type": "string"
+          },
+          "fifaCode": {
+            "type": "string"
+          },
+          "iso2": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          }
+        }
+      },
+      "StadiumDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          }
+        }
+      },
+      "GroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "standings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupStandingRow"
+            }
+          }
+        }
+      },
+      "GroupStandingRow": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameFa": {
+            "type": "string"
+          },
+          "flag": {
+            "type": "string"
+          },
+          "fifaCode": {
+            "type": "string"
+          },
+          "mp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "w": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "d": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "l": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gf": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ga": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gd": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pts": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LeaderboardEntry": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rtmCoins": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GameBetSummary": {
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string"
+          },
+          "totalHomeWinCoins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalAwayWinCoins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalDrawCoins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCoins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "homeWinBettors": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "awayWinBettors": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "drawBettors": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    }
+  }
+}
